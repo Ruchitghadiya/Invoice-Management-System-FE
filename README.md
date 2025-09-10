@@ -97,8 +97,6 @@ The backend will be available at `http://localhost:3000`
 ### 3. Frontend Setup
 
 ```bash
-# Navigate to frontend directory
-cd frontend
 
 # Install dependencies
 npm install

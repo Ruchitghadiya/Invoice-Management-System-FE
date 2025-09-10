@@ -1,0 +1,161 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>{{ isEditMode ? 'Edit Invoice' : 'Create New Invoice' }}</mat-card-title>
+    <mat-card-subtitle>{{ isEditMode ? 'Update invoice details' : 'Fill in the invoice information' }}</mat-card-subtitle>
+  </mat-card-header>
+  
+  <mat-card-content>
+    <form [formGroup]="invoiceForm" (ngSubmit)="onSubmit()">
+      
+      <!-- From Details Section -->
+      <div class="form-section">
+        <h3>From Details</h3>
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>From Name</mat-label>
+            <input matInput formControlName="fromName" placeholder="Enter sender name">
+            <mat-error *ngIf="invoiceForm.get('fromName')?.hasError('required')">
+              From name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+        
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>From Address</mat-label>
+            <textarea matInput formControlName="fromAddress" rows="3" placeholder="Enter sender address"></textarea>
+            <mat-error *ngIf="invoiceForm.get('fromAddress')?.hasError('required')">
+              From address is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- To Details Section -->
+      <div class="form-section">
+        <h3>To Details</h3>
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>To Name</mat-label>
+            <input matInput formControlName="toName" placeholder="Enter recipient name">
+            <mat-error *ngIf="invoiceForm.get('toName')?.hasError('required')">
+              To name is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+        
+        <div class="form-row">
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>To Address</mat-label>
+            <textarea matInput formControlName="toAddress" rows="3" placeholder="Enter recipient address"></textarea>
+            <mat-error *ngIf="invoiceForm.get('toAddress')?.hasError('required')">
+              To address is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Invoice Details Section -->
+      <div class="form-section">
+        <h3>Invoice Details</h3>
+        <div class="form-row">
+          <mat-form-field appearance="outline">
+            <mat-label>Invoice Date</mat-label>
+            <input matInput [matDatepicker]="picker" formControlName="invoiceDate">
+            <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-error *ngIf="invoiceForm.get('invoiceDate')?.hasError('required')">
+              Invoice date is required
+            </mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Items Section -->
+      <div class="form-section">
+        <div class="section-header">
+          <h3>Items</h3>
+          <button type="button" mat-raised-button color="primary" (click)="addItem()">
+            <mat-icon>add</mat-icon>
+            Add Item
+          </button>
+        </div>
+
+        <div formArrayName="items">
+          <div *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i" class="item-row">
+            <div class="item-content">
+              <mat-form-field appearance="outline" class="item-name">
+                <mat-label>Item Name</mat-label>
+                <input matInput formControlName="itemName" placeholder="Enter item name">
+                <mat-error *ngIf="itemsArray.at(i).get('itemName')?.hasError('required')">
+                  Item name is required
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="item-qty">
+                <mat-label>Quantity</mat-label>
+                <input matInput type="number" formControlName="quantity" placeholder="Qty" (input)="calculateItemTotal(i)">
+                <mat-error *ngIf="itemsArray.at(i).get('quantity')?.hasError('required')">
+                  Quantity is required
+                </mat-error>
+                <mat-error *ngIf="itemsArray.at(i).get('quantity')?.hasError('min')">
+                  Quantity must be greater than 0
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="item-rate">
+                <mat-label>Rate</mat-label>
+                <input matInput type="number" step="0.01" formControlName="rate" placeholder="Rate" (input)="calculateItemTotal(i)">
+                <mat-error *ngIf="itemsArray.at(i).get('rate')?.hasError('required')">
+                  Rate is required
+                </mat-error>
+                <mat-error *ngIf="itemsArray.at(i).get('rate')?.hasError('min')">
+                  Rate must be greater than 0
+                </mat-error>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline" class="item-total">
+                <mat-label>Total</mat-label>
+                <input matInput [value]="getItemTotal(i) | currency:'USD':'symbol':'1.2-2'" readonly>
+              </mat-form-field>
+
+              <button type="button" mat-icon-button color="warn" (click)="removeItem(i)" [disabled]="itemsArray.length === 1">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="itemsArray.length === 0" class="no-items">
+          <p>No items added yet. Click "Add Item" to start.</p>
+        </div>
+      </div>
+
+      <!-- Total Section -->
+      <div class="total-section">
+        <mat-divider></mat-divider>
+        <div class="total-row">
+          <span class="total-label">Total Amount:</span>
+          <span class="total-amount">{{ getTotalAmount() | currency:'USD':'symbol':'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="action-buttons">
+        <button type="button" mat-button routerLink="/invoices">
+          Cancel
+        </button>
+        <button type="submit" mat-raised-button color="primary" [disabled]="invoiceForm.invalid || loading">
+          <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+          <span *ngIf="!loading">{{ isEditMode ? 'Update Invoice' : 'Create Invoice' }}</span>
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

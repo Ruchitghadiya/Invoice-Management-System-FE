@@ -1,0 +1,146 @@
+<div *ngIf="loading" class="loading-container">
+  <mat-spinner></mat-spinner>
+</div>
+
+<div *ngIf="!loading && invoice" class="invoice-details">
+  <!-- Header Actions -->
+  <div class="header-actions">
+    <button mat-button routerLink="/invoices">
+      <mat-icon>arrow_back</mat-icon>
+      Back to List
+    </button>
+    <div class="action-buttons">
+      <button
+        mat-raised-button
+        color="primary"
+        [routerLink]="['/invoices', invoice.id, 'edit']"
+      >
+        <mat-icon>edit</mat-icon>
+        Edit Invoice
+      </button>
+      <button mat-raised-button color="warn" (click)="deleteInvoice()">
+        <mat-icon>delete</mat-icon>
+        Delete Invoice
+      </button>
+    </div>
+  </div>
+
+  <!-- Invoice Header -->
+  <mat-card class="invoice-header">
+    <mat-card-content>
+      <div class="invoice-title">
+        <h1>{{ invoice.invoiceNumber }}</h1>
+        <p class="invoice-date">
+          Date: {{ invoice.invoiceDate | date:'fullDate' }}
+        </p>
+      </div>
+      <div class="invoice-total">
+        <h2>{{ invoice.totalAmount | currency:'USD':'symbol':'1.2-2' }}</h2>
+        <p>Total Amount</p>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- From and To Details -->
+  <div class="details-grid">
+    <mat-card class="details-card">
+      <mat-card-header>
+        <mat-card-title>From</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h3>{{ invoice.fromName }}</h3>
+        <p class="address">{{ invoice.fromAddress }}</p>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="details-card">
+      <mat-card-header>
+        <mat-card-title>To</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h3>{{ invoice.toName }}</h3>
+        <p class="address">{{ invoice.toAddress }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Items Table -->
+  <mat-card class="items-card">
+    <mat-card-header>
+      <mat-card-title>Items</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="table-container">
+        <table mat-table [dataSource]="invoice.items" class="items-table">
+          <!-- Item Name Column -->
+          <ng-container matColumnDef="itemName">
+            <th mat-header-cell *matHeaderCellDef>Item Name</th>
+            <td mat-cell *matCellDef="let item">{{ item.itemName }}</td>
+          </ng-container>
+
+          <!-- Quantity Column -->
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef>Quantity</th>
+            <td mat-cell *matCellDef="let item">{{ item.quantity }}</td>
+          </ng-container>
+
+          <!-- Rate Column -->
+          <ng-container matColumnDef="rate">
+            <th mat-header-cell *matHeaderCellDef>Rate</th>
+            <td mat-cell *matCellDef="let item">
+              {{ item.rate | currency:'USD':'symbol':'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <!-- Total Column -->
+          <ng-container matColumnDef="total">
+            <th mat-header-cell *matHeaderCellDef>Total</th>
+            <td mat-cell *matCellDef="let item">
+              {{ item.total | currency:'USD':'symbol':'1.2-2' }}
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Summary -->
+  <mat-card class="summary-card">
+    <mat-card-content>
+      <div class="summary-row">
+        <span class="summary-label">Total Amount:</span>
+        <span class="summary-value"
+          >{{ invoice.totalAmount | currency:'USD':'symbol':'1.2-2' }}</span
+        >
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Footer Actions -->
+  <div class="footer-actions">
+    <button mat-button routerLink="/invoices">
+      <mat-icon>list</mat-icon>
+      View All Invoices
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      [routerLink]="['/invoices', invoice.id, 'edit']"
+    >
+      <mat-icon>edit</mat-icon>
+      Edit Invoice
+    </button>
+  </div>
+</div>
+
+<div *ngIf="!loading && !invoice" class="error-container">
+  <mat-icon>error</mat-icon>
+  <h2>Invoice not found</h2>
+  <p>The invoice you're looking for doesn't exist or has been deleted.</p>
+  <button mat-raised-button color="primary" routerLink="/invoices">
+    Back to Invoice List
+  </button>
+</div>

@@ -1,0 +1,16 @@
+<mat-toolbar color="primary">
+  <span>Invoice Management System</span>
+  <span class="spacer"></span>
+  <button mat-button routerLink="/invoices" routerLinkActive="active">
+    <mat-icon>list</mat-icon>
+    Invoices
+  </button>
+  <button mat-button routerLink="/invoices/new" routerLinkActive="active">
+    <mat-icon>add</mat-icon>
+    New Invoice
+  </button>
+</mat-toolbar>
+
+<div class="container">
+  <router-outlet></router-outlet>
+</div>

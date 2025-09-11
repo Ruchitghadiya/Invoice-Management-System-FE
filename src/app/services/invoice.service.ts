@@ -45,7 +45,7 @@ export class InvoiceService {
   }
 
   updateInvoice(id: number, invoice: Partial<CreateInvoiceRequest>): Observable<Invoice> {
-    return this.http.patch<Invoice>(`${this.apiUrl}/${id}`, invoice);
+    return this.http.put<Invoice>(`${this.apiUrl}/${id}`, invoice);
   }
 
   deleteInvoice(id: number): Observable<void> {

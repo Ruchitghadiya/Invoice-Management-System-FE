@@ -153,6 +153,7 @@ export class InvoiceFormComponent implements OnInit {
     // Add invoice items
     invoice.items.forEach(item => {
       this.itemsArray.push(this.fb.group({
+        id: item.id,
         itemName: [item.itemName, Validators.required],
         quantity: [item.quantity, [Validators.required, Validators.min(1)]],
         rate: [item.rate, [Validators.required, Validators.min(0.01)]]
@@ -172,6 +173,7 @@ export class InvoiceFormComponent implements OnInit {
         toAddress: formValue.toAddress,
         invoiceDate: formValue.invoiceDate.toISOString().split('T')[0],
         items: formValue.items.map((item: any) => ({
+          id: item?.id,
           itemName: item.itemName,
           quantity: item.quantity,
           rate: item.rate

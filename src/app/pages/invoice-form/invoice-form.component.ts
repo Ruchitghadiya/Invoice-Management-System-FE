@@ -173,7 +173,6 @@ export class InvoiceFormComponent implements OnInit {
         toAddress: formValue.toAddress,
         invoiceDate: formValue.invoiceDate.toISOString().split('T')[0],
         items: formValue.items.map((item: any) => ({
-          id: item?.id,
           itemName: item.itemName,
           quantity: item.quantity,
           rate: item.rate
